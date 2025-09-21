@@ -1,0 +1,795 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GestãoPro - Sistema de Gestão Empresarial</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            color: #333;
+        }
+
+        .container {
+            display: flex;
+            min-height: 100vh;
+        }
+
+        /* Sidebar */
+        .sidebar {
+            width: 280px;
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            box-shadow: 2px 0 20px rgba(0, 0, 0, 0.1);
+            border-radius: 0 20px 20px 0;
+            padding: 2rem 0;
+            transition: all 0.3s ease;
+        }
+
+        .logo {
+            text-align: center;
+            margin-bottom: 2rem;
+            padding: 0 1rem;
+        }
+
+        .logo h1 {
+            color: #667eea;
+            font-size: 1.8rem;
+            font-weight: 700;
+            margin-bottom: 0.5rem;
+        }
+
+        .logo p {
+            color: #666;
+            font-size: 0.9rem;
+        }
+
+        .nav-menu {
+            list-style: none;
+            padding: 0;
+        }
+
+        .nav-item {
+            margin-bottom: 0.5rem;
+            padding: 0 1rem;
+        }
+
+        .nav-link {
+            display: flex;
+            align-items: center;
+            padding: 1rem;
+            text-decoration: none;
+            color: #666;
+            border-radius: 12px;
+            transition: all 0.3s ease;
+            font-weight: 500;
+        }
+
+        .nav-link:hover, .nav-link.active {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            transform: translateX(5px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.3);
+        }
+
+        .nav-icon {
+            margin-right: 1rem;
+            font-size: 1.2rem;
+        }
+
+        /* Main Content */
+        .main-content {
+            flex: 1;
+            padding: 2rem;
+            overflow-y: auto;
+        }
+
+        .header {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            padding: 1.5rem 2rem;
+            margin-bottom: 2rem;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .page-title {
+            font-size: 2rem;
+            font-weight: 700;
+            color: #333;
+            margin: 0;
+        }
+
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .user-avatar {
+            width: 45px;
+            height: 45px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: bold;
+            font-size: 1.2rem;
+        }
+
+        .content-area {
+            display: none;
+            animation: fadeIn 0.5s ease-in-out;
+        }
+
+        .content-area.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Cards */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .stat-card {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            padding: 2rem;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .stat-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 4px;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+        }
+
+        .stat-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 40px rgba(0, 0, 0, 0.15);
+        }
+
+        .stat-number {
+            font-size: 2.5rem;
+            font-weight: 700;
+            color: #667eea;
+            margin-bottom: 0.5rem;
+        }
+
+        .stat-label {
+            color: #666;
+            font-size: 1rem;
+            font-weight: 500;
+        }
+
+        /* Tables */
+        .data-table {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            padding: 2rem;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+            overflow: hidden;
+        }
+
+        .table-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+        }
+
+        .table-title {
+            font-size: 1.4rem;
+            font-weight: 600;
+            color: #333;
+        }
+
+        .btn {
+            padding: 0.8rem 1.5rem;
+            border: none;
+            border-radius: 12px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-decoration: none;
+            display: inline-block;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn-secondary {
+            background: #f8f9fa;
+            color: #667eea;
+            border: 2px solid #667eea;
+        }
+
+        .btn-secondary:hover {
+            background: #667eea;
+            color: white;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        th, td {
+            text-align: left;
+            padding: 1rem;
+            border-bottom: 1px solid #eee;
+        }
+
+        th {
+            background: linear-gradient(135deg, #f8f9fa, #e9ecef);
+            font-weight: 600;
+            color: #333;
+        }
+
+        tr:hover {
+            background: rgba(102, 126, 234, 0.05);
+        }
+
+        /* Forms */
+        .form-container {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            padding: 2rem;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+            margin-bottom: 2rem;
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 1.5rem;
+        }
+
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+
+        .form-label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: 600;
+            color: #333;
+        }
+
+        .form-input {
+            width: 100%;
+            padding: 1rem;
+            border: 2px solid #e9ecef;
+            border-radius: 12px;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+            background: white;
+        }
+
+        .form-input:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        /* Status badges */
+        .status-badge {
+            padding: 0.4rem 1rem;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            text-transform: uppercase;
+        }
+
+        .status-active {
+            background: #d4edda;
+            color: #155724;
+        }
+
+        .status-pending {
+            background: #fff3cd;
+            color: #856404;
+        }
+
+        .status-inactive {
+            background: #f8d7da;
+            color: #721c24;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .sidebar {
+                width: 70px;
+            }
+
+            .nav-link span {
+                display: none;
+            }
+
+            .stats-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .form-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        /* Charts placeholder */
+        .chart-container {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            padding: 2rem;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+            margin-bottom: 2rem;
+            height: 400px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #666;
+            font-size: 1.2rem;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Sidebar -->
+        <nav class="sidebar">
+            <div class="logo">
+                <h1>GestãoPro</h1>
+                <p>Sistema Integrado</p>
+            </div>
+            <ul class="nav-menu">
+                <li class="nav-item">
+                    <a href="#" class="nav-link active" data-section="dashboard">
+                        <span class="nav-icon">📊</span>
+                        <span>Dashboard</span>
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a href="#" class="nav-link" data-section="clientes">
+                        <span class="nav-icon">👥</span>
+                        <span>Clientes</span>
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a href="#" class="nav-link" data-section="produtos">
+                        <span class="nav-icon">📦</span>
+                        <span>Produtos</span>
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a href="#" class="nav-link" data-section="vendas">
+                        <span class="nav-icon">💰</span>
+                        <span>Vendas</span>
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a href="#" class="nav-link" data-section="financeiro">
+                        <span class="nav-icon">💳</span>
+                        <span>Financeiro</span>
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a href="#" class="nav-link" data-section="funcionarios">
+                        <span class="nav-icon">👨‍💼</span>
+                        <span>Funcionários</span>
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a href="#" class="nav-link" data-section="relatorios">
+                        <span class="nav-icon">📈</span>
+                        <span>Relatórios</span>
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a href="#" class="nav-link" data-section="configuracoes">
+                        <span class="nav-icon">⚙️</span>
+                        <span>Configurações</span>
+                    </a>
+                </li>
+            </ul>
+        </nav>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <header class="header">
+                <h1 class="page-title" id="pageTitle">Dashboard</h1>
+                <div class="user-info">
+                    <div class="user-avatar">JD</div>
+                    <div>
+                        <div style="font-weight: 600;">João da Silva</div>
+                        <div style="font-size: 0.9rem; color: #666;">Administrador</div>
+                    </div>
+                </div>
+            </header>
+
+            <!-- Dashboard -->
+            <section class="content-area active" id="dashboard">
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <div class="stat-number">2,847</div>
+                        <div class="stat-label">Total de Clientes</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-number">R$ 158.4K</div>
+                        <div class="stat-label">Receita do Mês</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-number">1,234</div>
+                        <div class="stat-label">Produtos Cadastrados</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-number">89</div>
+                        <div class="stat-label">Pedidos Pendentes</div>
+                    </div>
+                </div>
+
+                <div class="chart-container">
+                    📈 Gráfico de Vendas dos Últimos 6 Meses<br>
+                    <small>(Área reservada para integração com biblioteca de gráficos)</small>
+                </div>
+
+                <div class="data-table">
+                    <div class="table-header">
+                        <h3 class="table-title">Últimas Vendas</h3>
+                        <button class="btn btn-primary">Ver Todas</button>
+                    </div>
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Pedido</th>
+                                <th>Cliente</th>
+                                <th>Data</th>
+                                <th>Valor</th>
+                                <th>Status</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td>#12847</td>
+                                <td>Maria Santos</td>
+                                <td>20/09/2025</td>
+                                <td>R$ 2.580,00</td>
+                                <td><span class="status-badge status-active">Concluído</span></td>
+                            </tr>
+                            <tr>
+                                <td>#12846</td>
+                                <td>Pedro Oliveira</td>
+                                <td>19/09/2025</td>
+                                <td>R$ 1.250,00</td>
+                                <td><span class="status-badge status-pending">Pendente</span></td>
+                            </tr>
+                            <tr>
+                                <td>#12845</td>
+                                <td>Ana Costa</td>
+                                <td>18/09/2025</td>
+                                <td>R$ 890,50</td>
+                                <td><span class="status-badge status-active">Concluído</span></td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+
+            <!-- Clientes -->
+            <section class="content-area" id="clientes">
+                <div class="form-container">
+                    <h3 style="margin-bottom: 1.5rem;">Cadastrar Novo Cliente</h3>
+                    <form class="form-grid">
+                        <div class="form-group">
+                            <label class="form-label">Nome Completo</label>
+                            <input type="text" class="form-input" placeholder="Digite o nome completo">
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Email</label>
+                            <input type="email" class="form-input" placeholder="email@exemplo.com">
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Telefone</label>
+                            <input type="tel" class="form-input" placeholder="(11) 99999-9999">
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">CPF/CNPJ</label>
+                            <input type="text" class="form-input" placeholder="000.000.000-00">
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Cidade</label>
+                            <input type="text" class="form-input" placeholder="Digite a cidade">
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Status</label>
+                            <select class="form-input">
+                                <option>Ativo</option>
+                                <option>Inativo</option>
+                                <option>Prospect</option>
+                            </select>
+                        </div>
+                    </form>
+                    <button class="btn btn-primary" style="margin-top: 1rem;">Salvar Cliente</button>
+                </div>
+
+                <div class="data-table">
+                    <div class="table-header">
+                        <h3 class="table-title">Lista de Clientes</h3>
+                        <input type="text" placeholder="Buscar cliente..." style="padding: 0.8rem; border: 2px solid #e9ecef; border-radius: 12px;">
+                    </div>
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Nome</th>
+                                <th>Email</th>
+                                <th>Telefone</th>
+                                <th>Cidade</th>
+                                <th>Status</th>
+                                <th>Ações</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td>Maria Santos</td>
+                                <td>maria@email.com</td>
+                                <td>(11) 98765-4321</td>
+                                <td>São Paulo</td>
+                                <td><span class="status-badge status-active">Ativo</span></td>
+                                <td>
+                                    <button class="btn btn-secondary" style="padding: 0.5rem 1rem; margin-right: 0.5rem;">Editar</button>
+                                    <button class="btn btn-secondary" style="padding: 0.5rem 1rem;">Excluir</button>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td>Pedro Oliveira</td>
+                                <td>pedro@email.com</td>
+                                <td>(11) 97654-3210</td>
+                                <td>Rio de Janeiro</td>
+                                <td><span class="status-badge status-active">Ativo</span></td>
+                                <td>
+                                    <button class="btn btn-secondary" style="padding: 0.5rem 1rem; margin-right: 0.5rem;">Editar</button>
+                                    <button class="btn btn-secondary" style="padding: 0.5rem 1rem;">Excluir</button>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+
+            <!-- Produtos -->
+            <section class="content-area" id="produtos">
+                <div class="form-container">
+                    <h3 style="margin-bottom: 1.5rem;">Cadastrar Novo Produto</h3>
+                    <form class="form-grid">
+                        <div class="form-group">
+                            <label class="form-label">Nome do Produto</label>
+                            <input type="text" class="form-input" placeholder="Digite o nome do produto">
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Código/SKU</label>
+                            <input type="text" class="form-input" placeholder="PRD-001">
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Categoria</label>
+                            <select class="form-input">
+                                <option>Eletrônicos</option>
+                                <option>Roupas</option>
+                                <option>Casa e Jardim</option>
+                                <option>Livros</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Preço de Venda</label>
+                            <input type="number" step="0.01" class="form-input" placeholder="0.00">
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Preço de Custo</label>
+                            <input type="number" step="0.01" class="form-input" placeholder="0.00">
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Estoque Atual</label>
+                            <input type="number" class="form-input" placeholder="0">
+                        </div>
+                    </form>
+                    <button class="btn btn-primary" style="margin-top: 1rem;">Salvar Produto</button>
+                </div>
+
+                <div class="data-table">
+                    <div class="table-header">
+                        <h3 class="table-title">Lista de Produtos</h3>
+                        <button class="btn btn-primary">Exportar Lista</button>
+                    </div>
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Código</th>
+                                <th>Produto</th>
+                                <th>Categoria</th>
+                                <th>Preço</th>
+                                <th>Estoque</th>
+                                <th>Status</th>
+                                <th>Ações</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td>PRD-001</td>
+                                <td>Notebook Dell Inspiron</td>
+                                <td>Eletrônicos</td>
+                                <td>R$ 2.499,90</td>
+                                <td>15</td>
+                                <td><span class="status-badge status-active">Ativo</span></td>
+                                <td>
+                                    <button class="btn btn-secondary" style="padding: 0.5rem 1rem; margin-right: 0.5rem;">Editar</button>
+                                    <button class="btn btn-secondary" style="padding: 0.5rem 1rem;">Excluir</button>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td>PRD-002</td>
+                                <td>Mouse Logitech MX</td>
+                                <td>Eletrônicos</td>
+                                <td>R$ 299,90</td>
+                                <td>3</td>
+                                <td><span class="status-badge status-pending">Estoque Baixo</span></td>
+                                <td>
+                                    <button class="btn btn-secondary" style="padding: 0.5rem 1rem; margin-right: 0.5rem;">Editar</button>
+                                    <button class="btn btn-secondary" style="padding: 0.5rem 1rem;">Excluir</button>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+
+            <!-- Vendas -->
+            <section class="content-area" id="vendas">
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <div class="stat-number">R$ 45.8K</div>
+                        <div class="stat-label">Vendas Hoje</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-number">127</div>
+                        <div class="stat-label">Pedidos Hoje</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-number">R$ 2.1M</div>
+                        <div class="stat-label">Vendas do Ano</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-number">15%</div>
+                        <div class="stat-label">Crescimento</div>
+                    </div>
+                </div>
+
+                <div class="form-container">
+                    <h3 style="margin-bottom: 1.5rem;">Nova Venda</h3>
+                    <form class="form-grid">
+                        <div class="form-group">
+                            <label class="form-label">Cliente</label>
+                            <select class="form-input">
+                                <option>Selecione um cliente</option>
+                                <option>Maria Santos</option>
+                                <option>Pedro Oliveira</option>
+                                <option>Ana Costa</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Produto</label>
+                            <select class="form-input">
+                                <option>Selecione um produto</option>
+                                <option>Notebook Dell Inspiron</option>
+                                <option>Mouse Logitech MX</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Quantidade</label>
+                            <input type="number" class="form-input" value="1" min="1">
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Desconto (%)</label>
+                            <input type="number" class="form-input" value="0" min="0" max="100">
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Forma de Pagamento</label>
+                            <select class="form-input">
+                                <option>Dinheiro</option>
+                                <option>Cartão de Crédito</option>
+                                <option>Cartão de Débito</option>
+                                <option>PIX</option>
+                                <option>Boleto</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Observações</label>
+                            <input type="text" class="form-input" placeholder="Observações opcionais">
+                        </div>
+                    </form>
+                    <button class="btn btn-primary" style="margin-top: 1rem;">Registrar Venda</button>
+                </div>
+            </section>
+
+            <!-- Financeiro -->
+            <section class="content-area" id="financeiro">
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <div class="stat-number" style="color: #28a745;">+R$ 125.4K</div>
+                        <div class="stat-label">Receitas do Mês</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-number" style="color: #dc3545;">-R$ 67.2K</div>
+                        <div class="stat-label">Despesas do Mês</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-number" style="color: #667eea;">R$ 58.2K</div>
+                        <div class="stat-label">Lucro Líquido</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-number">R$ 89.5K</div>
+                        <div class="stat-label">Contas a Receber</div>
+                    </div>
+                </div>
+
+                <div class="data-table">
+                    <div class="table-header">
+                        <h3 class="table-title">Fluxo de Caixa</h3>
+                        <button class="btn btn-primary">Nova Movimentação</button>
+                    </div>
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Data</th>
+                                <th>Descrição</th>
+                                <th>Tipo</th>
+                                <th>Categoria</th>
+                                <th>Valor</th>
+                                <th>Status</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td>21/09/2025</td>
+                                <td>Venda #12847</td>
+                                <td style="color: #28a745; font-weight: 600;">Receita</td>
+                                <td>Vendas</td>
+                                <td style="color: #28a745;">+R$ 2.580,00</td>
+                                <td><span class="status-badge status-active">Recebido</span></td>
+                            </tr>
+                            <tr>
+                                <td>20/09/2025</td>
